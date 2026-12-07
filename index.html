@@ -1,0 +1,279 @@
+<html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>William's Christmas Wishlist</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#9b0000,#006400);
+    color:white;
+}
+
+header{
+    text-align:center;
+    padding:40px 20px;
+}
+
+h1{
+    margin:0;
+    font-size:3rem;
+}
+
+.subtitle{
+    margin-top:10px;
+    font-size:1.1rem;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+.gift{
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(8px);
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+
+.gift h3{
+    margin-top:0;
+}
+
+.note{
+    background:rgba(255,255,255,0.15);
+    padding:10px;
+    border-radius:8px;
+    border-left:4px solid gold;
+    margin-top:10px;
+    margin-bottom:10px;
+    font-style:italic;
+}
+
+.link-button{
+    display:inline-block;
+    text-decoration:none;
+    background:#ffd700;
+    color:black;
+    padding:10px 15px;
+    border-radius:8px;
+    font-weight:bold;
+    margin-top:5px;
+    margin-right:8px;
+}
+
+.link-button:hover{
+    background:#ffeb7a;
+}
+
+.claim-button{
+    background:#2ecc71;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.claim-button:hover{
+    background:#28b463;
+}
+
+.claimed{
+    color:#90ee90;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+footer{
+    text-align:center;
+    padding:30px;
+    opacity:0.8;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🎄 William's Christmas/Birthday Wishlist 🎄</h1>
+
+    <div class="subtitle">
+        Thanks for checking out my Christmas list! If you plan on buying something,
+        please claim it so nobody accidentally buys the same gift.
+    </div>
+</header>
+
+<div class="container" id="wishlist"></div>
+
+<footer>
+    🎁 Happy Holidays! 🎁
+</footer>
+
+<script>
+
+const gifts = [
+
+{
+    id:1,
+    name:"Boss RC-500 Loop Station",
+    description:"Looper pedal for guitar",
+    note:"A used one might be cheaper.",
+    link:"https://www.amazon.com/dp/B08VDPYR2P"
+},
+
+{
+    id:2,
+    name:"1 BY ONE High Fidelity Turntable",
+    description:"Record Player",
+    note:"My research said this was the best beginner-friendly one with built-in speakers.",
+    link:"https://www.amazon.com/dp/B086WTSMQH"
+},
+
+{
+    id:3,
+    name:"Bambu Lab A1 3D Printer",
+    description:"3D Printer",
+    note:"My research said this was the best beginner printer.",
+    link:"https://www.amazon.com/dp/B0D17TMWFB"
+},
+
+{
+    id:4,
+    name:"SunFounder Ultimate Sensor Kit",
+    description:"Arduino Starter Kit",
+    note:"Just a hobby I want to get into that's related to my Biomedical Engineering career.",
+    link:"https://www.amazon.com/dp/B0CFY1F1KH"
+},
+
+{
+    id:5,
+    name:"Foldable Portable Laptop Stand",
+    description:"Portable Laptop Stand",
+    note:"Useful for classes and studying.",
+    link:"https://www.amazon.com/dp/B0D637HRT5"
+},
+
+{
+    id:6,
+    name:"Acoustic Electric Guitar",
+    description:"Guitar",
+    note:"If it's not acoustic-electric that's okay, I can get a conversion kit later.",
+    link:"https://www.sweetwater.com"
+},
+
+{
+    id:7,
+    name:"OtterBox Lumen Series MagSafe Case",
+    description:"iPhone 13 Case",
+    note:"Clear/blue preferred.",
+    link:"https://www.amazon.com/dp/B0B61YKYF9"
+},
+
+{
+    id:8,
+    name:"LEGO Ideas Floating Sea Otters 21366",
+    description:"LEGO",
+    note:"I really like otters.",
+    link:"https://www.amazon.com/dp/B0FMYTRCQT"
+},
+
+{
+    id:9,
+    name:"Blue Light Glasses",
+    description:"Computer Glasses",
+    note:"Any comfortable pair is fine.",
+    link:"https://www.amazon.com"
+}
+
+];
+
+function loadWishlist(){
+
+    const container = document.getElementById('wishlist');
+    container.innerHTML = "";
+
+    gifts.forEach(gift => {
+
+        const claimedBy = localStorage.getItem("gift_" + gift.id);
+
+        const card = document.createElement("div");
+        card.className = "gift";
+
+        card.innerHTML = `
+            <h3>${gift.name}</h3>
+
+            <p>${gift.description}</p>
+
+            <div class="note">
+                💬 ${gift.note}
+            </div>
+
+            <a
+                class="link-button"
+                href="${gift.link}"
+                target="_blank">
+                🔗 View Item
+            </a>
+        `;
+
+        if(claimedBy){
+
+            const claimed = document.createElement("div");
+
+            claimed.className = "claimed";
+
+            claimed.textContent =
+                "✅ Claimed by " + claimedBy;
+
+            card.appendChild(claimed);
+
+        } else {
+
+            const button =
+                document.createElement("button");
+
+            button.className =
+                "claim-button";
+
+            button.textContent =
+                "🎁 I'll Get This";
+
+            button.onclick = () => {
+
+                const name =
+                    prompt("What is your name?");
+
+                if(!name) return;
+
+                localStorage.setItem(
+                    "gift_" + gift.id,
+                    name
+                );
+
+                loadWishlist();
+            };
+
+            card.appendChild(button);
+        }
+
+        container.appendChild(card);
+    });
+}
+
+loadWishlist();
+
+</script>
+
+</body>
+</html>
