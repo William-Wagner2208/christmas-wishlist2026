@@ -120,7 +120,30 @@ footer{
     🎁 Happy Holidays! 🎁
 </footer>
 
-<script>
+<script type="module">
+
+import { initializeApp } from 
+"https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA14MsvNY-Md7FSYkdk7bZB7uDfWnkvQok",
+  authDomain: "christmas-wishlist2026.firebaseapp.com",
+  projectId: "christmas-wishlist2026",
+  storageBucket: "christmas-wishlist2026.firebasestorage.app",
+  messagingSenderId: "552666740443",
+  appId: "1:552666740443:web:04333b6bfc463edf40fefe",
+  measurementId: "G-NHNL3FR089"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
 const gifts = [
 
@@ -198,14 +221,21 @@ const gifts = [
 
 ];
 
-function loadWishlist(){
+async function loadWishlist() {
 
-    const container = document.getElementById('wishlist');
+    const container = document.getElementById("wishlist");
     container.innerHTML = "";
 
-    gifts.forEach(gift => {
+    for (const gift of gifts) {
 
-        const claimedBy = localStorage.getItem("gift_" + gift.id);
+        const snapshot = await getDoc(
+            doc(db, "claims", String(gift.id))
+        );
+
+        const claimedBy =
+            snapshot.exists()
+            ? snapshot.data().claimedBy
+            : null;
 
         const card = document.createElement("div");
         card.className = "gift";
@@ -227,12 +257,12 @@ function loadWishlist(){
             </a>
         `;
 
-        if(claimedBy){
+        if (claimedBy) {
 
-            const claimed = document.createElement("div");
+            const claimed =
+                document.createElement("div");
 
             claimed.className = "claimed";
-
             claimed.textContent =
                 "✅ Claimed by " + claimedBy;
 
@@ -249,16 +279,24 @@ function loadWishlist(){
             button.textContent =
                 "🎁 I'll Get This";
 
-            button.onclick = () => {
+            button.onclick = async () => {
 
                 const name =
-                    prompt("What is your name?");
+                    prompt(
+                        "What is your name?"
+                    );
 
-                if(!name) return;
+                if (!name) return;
 
-                localStorage.setItem(
-                    "gift_" + gift.id,
-                    name
+                await setDoc(
+                    doc(
+                        db,
+                        "claims",
+                        String(gift.id)
+                    ),
+                    {
+                        claimedBy: name
+                    }
                 );
 
                 loadWishlist();
@@ -268,9 +306,8 @@ function loadWishlist(){
         }
 
         container.appendChild(card);
-    });
+    }
 }
-
 loadWishlist();
 
 </script>
