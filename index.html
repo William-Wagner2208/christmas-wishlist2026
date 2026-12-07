@@ -129,7 +129,8 @@ import {
   getFirestore,
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -257,16 +258,51 @@ async function loadWishlist() {
             </a>
         `;
 
-        if (claimedBy) {
+       if(claimedBy){
 
-            const claimed =
-                document.createElement("div");
+    const claimed = document.createElement("div");
 
-            claimed.className = "claimed";
-            claimed.textContent =
-                "✅ Claimed by " + claimedBy;
+    claimed.className = "claimed";
 
-            card.appendChild(claimed);
+    claimed.textContent =
+        "✅ Claimed by " + claimedBy;
+
+    card.appendChild(claimed);
+
+    const unclaimButton =
+        document.createElement("button");
+
+    unclaimButton.textContent =
+        "❌ Unclaim";
+
+    unclaimButton.className =
+        "claim-button";
+
+    unclaimButton.style.background =
+        "#cc3333";
+
+    unclaimButton.onclick = async () => {
+
+        const confirmUnclaim =
+            confirm(
+                "Remove this claim?"
+            );
+
+        if(!confirmUnclaim) return;
+
+        await deleteDoc(
+            doc(
+                db,
+                "claims",
+                String(gift.id)
+            )
+        );
+
+        loadWishlist();
+    };
+
+    card.appendChild(unclaimButton);
+}
 
         } else {
 
